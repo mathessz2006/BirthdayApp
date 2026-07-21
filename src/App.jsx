@@ -168,8 +168,8 @@ function Toaster({ t }){
   </div>;
 }
 function Modal({ children, onClose, T, maxW=520 }){
-  return <div style={{position:"fixed",inset:0,zIndex:300,background:T.ov,backdropFilter:"blur(6px)",display:"flex",alignItems:"center",justifyContent:"center",padding:16}} onClick={onClose}>
-    <div style={{background:T.card,borderRadius:22,width:"100%",maxWidth:maxW,maxHeight:"93vh",overflowY:"auto",boxShadow:"0 32px 80px rgba(0,0,0,.3)",fontFamily:"system-ui"}} onClick={e=>e.stopPropagation()}>
+  return <div className="modal-overlay" style={{position:"fixed",inset:0,zIndex:300,background:T.ov,backdropFilter:"blur(6px)",display:"flex",alignItems:"center",justifyContent:"center",padding:16}} onClick={onClose}>
+    <div className="modal-box" style={{background:T.card,borderRadius:22,width:"100%",maxWidth:maxW,maxHeight:"93vh",overflowY:"auto",boxShadow:"0 32px 80px rgba(0,0,0,.3)",fontFamily:"system-ui"}} onClick={e=>e.stopPropagation()}>
       {children}
     </div>
   </div>;
@@ -246,7 +246,7 @@ function AuthPage({ onLogin }){
               ))}
             </div>
           )}
-          <div style={{padding:"28px 30px 30px"}}>
+          <div className="auth-card-body" style={{padding:"28px 30px 30px"}}>
             {mode==="forgot"&&<div style={{marginBottom:20}}><button onClick={()=>sw("login")} style={{background:"none",border:"none",cursor:"pointer",color:"#9ca3af",fontSize:13,padding:0,marginBottom:14}}>← Back to Sign In</button><div style={{fontWeight:800,fontSize:20,color:"#111827"}}>Reset Password</div><div style={{fontSize:13,color:"#6b7280",marginTop:3}}>We'll send a reset link to your email</div></div>}
             {err&&<div style={{background:"#fef2f2",border:"1px solid #fecaca",borderRadius:10,padding:"10px 14px",fontSize:13,color:"#dc2626",marginBottom:16,display:"flex",gap:8}}>⚠ {err}</div>}
             {ok&&<div style={{background:"#f0fdf4",border:"1px solid #bbf7d0",borderRadius:10,padding:"10px 14px",fontSize:13,color:"#16a34a",marginBottom:16}}>✓ {ok}</div>}
@@ -329,7 +329,7 @@ function NotifCenter({ people, onClose, onView }){
   const today=people.filter(p=>daysUntil(p.dob)===0);
   return(
     <div style={{position:"fixed",inset:0,zIndex:400}} onClick={onClose}>
-      <div style={{position:"absolute",top:66,right:16,background:T.card,borderRadius:20,width:340,maxHeight:"72vh",overflowY:"auto",boxShadow:"0 20px 60px rgba(0,0,0,.25)",border:`1px solid ${T.cardB}`,fontFamily:"system-ui"}} onClick={e=>e.stopPropagation()}>
+      <div className="notif-dropdown" style={{position:"absolute",top:66,right:16,background:T.card,borderRadius:20,width:340,maxHeight:"72vh",overflowY:"auto",boxShadow:"0 20px 60px rgba(0,0,0,.25)",border:`1px solid ${T.cardB}`,fontFamily:"system-ui"}} onClick={e=>e.stopPropagation()}>
         <div style={{padding:"16px 18px 12px",borderBottom:`1px solid ${T.cardB}`,display:"flex",justifyContent:"space-between",alignItems:"center"}}>
           <div style={{fontWeight:800,fontSize:16,color:T.text}}>🔔 Notifications</div>
           <button onClick={onClose} style={{background:"none",border:"none",cursor:"pointer",fontSize:18,color:T.sub}}>×</button>
@@ -431,7 +431,7 @@ function AnalyticsPanel({ people, spend, onClose }){
       <MHd title="Year in Birthdays" sub="Your birthday insights" icon="📊" onClose={onClose} T={T}/>
       <div style={{padding:"20px 26px 26px",display:"flex",flexDirection:"column",gap:22}}>
         {/* KPI row */}
-        <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:10}}>
+        <div className="analytics-kpi-grid" style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:10}}>
           {[["Total",people.length,"👥","#3b82f6"],["Favorites",people.filter(p=>p.fav).length,"❤️","#ef4444"],["Milestones",people.filter(p=>milestone(p.dob)).length,"⭐","#f59e0b"],["This Month",people.filter(p=>parseInt(p.dob.split("-")[1])===new Date().getMonth()+1).length,"📅","#8b5cf6"],["Next 7 Days",people.filter(p=>daysUntil(p.dob)<=7).length,"⚡","#ec4899"],["Total Spent",`$${totalSpent.toFixed(0)}`,"💰","#10b981"]].map(([l,v,ic,c])=>(
             <div key={l} style={{background:T.inp,borderRadius:12,padding:"12px 14px",border:`1px solid ${T.inpB}`}}>
               <div style={{fontSize:20}}>{ic}</div>
@@ -877,7 +877,7 @@ function Dashboard({ user, onLogout, fetchWithAuth }){
   const CardRow=({ p })=>{
     const days=daysUntil(p.dob); const ms=milestone(p.dob);
     return(
-      <div onClick={()=>{ setTarget(p); setModal("view"); }}
+      <div onClick={()=>{ setTarget(p); setModal("view"); }} className="card-row card-row-item"
         style={{background:T.card,borderRadius:14,border:days===0?`2px solid #f97316`:`1px solid ${T.cardB}`,padding:"13px 15px",display:"flex",alignItems:"center",gap:12,cursor:"pointer",boxShadow:T.sh,transition:"box-shadow .15s"}}
         onMouseEnter={e=>e.currentTarget.style.boxShadow=T.shHov} onMouseLeave={e=>e.currentTarget.style.boxShadow=T.sh}>
         <Av p={p}/>
@@ -892,7 +892,7 @@ function Dashboard({ user, onLogout, fetchWithAuth }){
           <div style={{fontSize:12,color:T.sub,marginTop:3}}>{fmtDate(p.dob)} · Turns {turningAge(p.dob)} · {zodiac(p.dob)}</div>
           <div style={{fontSize:11,color:T.muted,marginTop:1}}>{p.notifyVia?.join(" & ")} · {p.reminderDays?.map(d=>`${d}d`).join(", ")} before</div>
         </div>
-        <div style={{display:"flex",alignItems:"center",gap:6,flexShrink:0}}>
+        <div className="card-row-actions" style={{display:"flex",alignItems:"center",gap:6,flexShrink:0}}>
           <DayBadge days={days}/>
           <button onClick={e=>toggleFav(p.id,e)} style={{background:p.fav?"#fef2f2":T.btnBg,border:`1px solid ${p.fav?"#fecaca":T.btnB}`,borderRadius:8,padding:"5px 8px",cursor:"pointer",fontSize:13}}>{p.fav?"❤️":"🤍"}</button>
           <button onClick={e=>{e.stopPropagation();openEdit(p);}} style={{background:T.btnBg,border:`1px solid ${T.btnB}`,borderRadius:8,padding:"5px 10px",cursor:"pointer",fontSize:12,color:T.btnTx,fontWeight:500}}>Edit</button>
@@ -907,13 +907,13 @@ function Dashboard({ user, onLogout, fetchWithAuth }){
       <Toaster t={toast}/>
 
       {/* ── Header ── */}
-      <div style={{background:T.hdrBg,borderBottom:`1px solid ${T.hdrB}`,padding:"0 18px",position:"sticky",top:0,zIndex:50,transition:"background .3s"}}>
-        <div style={{maxWidth:980,margin:"0 auto",display:"flex",alignItems:"center",justifyContent:"space-between",height:60}}>
+      <div className="hdr-container" style={{background:T.hdrBg,borderBottom:`1px solid ${T.hdrB}`,padding:"0 18px",position:"sticky",top:0,zIndex:50,transition:"background .3s"}}>
+        <div className="hdr-content" style={{maxWidth:980,margin:"0 auto",display:"flex",alignItems:"center",justifyContent:"space-between",height:60}}>
           <div style={{display:"flex",alignItems:"center",gap:9}}>
             <div style={{width:34,height:34,borderRadius:9,background:"linear-gradient(135deg,#f97316,#ec4899)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:17}}>🎂</div>
             <span style={{fontWeight:800,fontSize:18,color:T.text,letterSpacing:-.5}}>BirthdayKeeper</span>
           </div>
-          <div style={{display:"flex",alignItems:"center",gap:6}}>
+          <div className="hdr-actions" style={{display:"flex",alignItems:"center",gap:6}}>
             {/* Analytics */}
             <button onClick={()=>setModal("analytics")} title="Analytics" style={{width:34,height:34,borderRadius:8,border:`1px solid ${T.btnB}`,background:T.btnBg,cursor:"pointer",fontSize:15,display:"flex",alignItems:"center",justifyContent:"center"}}>📊</button>
             {/* Spending */}
@@ -971,7 +971,7 @@ function Dashboard({ user, onLogout, fetchWithAuth }){
 
       <div style={{maxWidth:980,margin:"0 auto",padding:"22px 16px"}}>
         {/* Stats */}
-        <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(120px,1fr))",gap:10,marginBottom:22}}>
+        <div className="stats-grid" style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(120px,1fr))",gap:10,marginBottom:22}}>
           {[
             {l:"Total",v:people.length,ic:"👥",c:"#3b82f6"},
             {l:"This Month",v:people.filter(p=>parseInt(p.dob.split("-")[1])===new Date().getMonth()+1).length,ic:"📅",c:"#8b5cf6"},
@@ -987,7 +987,7 @@ function Dashboard({ user, onLogout, fetchWithAuth }){
         </div>
 
         {/* Tabs */}
-        <div style={{display:"flex",gap:3,marginBottom:18,background:T.tabBg,borderRadius:11,padding:3,width:"fit-content"}}>
+        <div className="tabs-container" style={{display:"flex",gap:3,marginBottom:18,background:T.tabBg,borderRadius:11,padding:3,width:"fit-content"}}>
           {[["list","All"],["upcoming","Upcoming"],["calendar","Calendar"],["favorites","❤️ Favs"], ["sms","📱 SMS Logs"]].map(([id,lbl])=>(
             <button key={id} onClick={()=>setTab(id)} style={{padding:"7px 15px",borderRadius:8,border:"none",background:tab===id?T.tabAct:"transparent",color:tab===id?T.text:T.muted,fontWeight:tab===id?700:500,cursor:"pointer",fontSize:13,boxShadow:tab===id?T.sh:"none",fontFamily:"system-ui",transition:"all .15s"}}>{lbl}</button>
           ))}
@@ -996,21 +996,23 @@ function Dashboard({ user, onLogout, fetchWithAuth }){
         {/* ── All Birthdays Tab ── */}
         {tab==="list"&&(
           <>
-            <div style={{display:"flex",gap:8,marginBottom:14,flexWrap:"wrap"}}>
+            <div className="filters-container" style={{display:"flex",gap:8,marginBottom:14,flexWrap:"wrap"}}>
               <input placeholder="Search by name…" value={search} onChange={e=>setSearch(e.target.value)} style={{flex:1,minWidth:130,padding:"9px 14px",borderRadius:9,border:`1.5px solid ${T.inpB}`,background:T.card,color:T.text,fontSize:14,outline:"none",fontFamily:"system-ui"}}/>
-              <select value={relF} onChange={e=>setRelF(e.target.value)} style={{padding:"9px 12px",borderRadius:9,border:`1.5px solid ${T.inpB}`,background:T.card,color:T.text,fontSize:14,outline:"none"}}>
-                <option value="All">All Relations</option>
-                {RELATIONS.map(r=><option key={r}>{r}</option>)}
-              </select>
-              {allGroups.length>1&&<select value={grpF} onChange={e=>setGrpF(e.target.value)} style={{padding:"9px 12px",borderRadius:9,border:`1.5px solid ${T.inpB}`,background:T.card,color:T.text,fontSize:14,outline:"none"}}>
-                {allGroups.map(g=><option key={g}>{g}</option>)}
-              </select>}
-              <select value={sortBy} onChange={e=>setSortBy(e.target.value)} style={{padding:"9px 12px",borderRadius:9,border:`1.5px solid ${T.inpB}`,background:T.card,color:T.text,fontSize:14,outline:"none"}}>
-                <option value="upcoming">Sort: Upcoming</option>
-                <option value="name">Sort: Name</option>
-                <option value="fav">Sort: Favorites</option>
-                <option value="relation">Sort: Relation</option>
-              </select>
+              <div className="filters-row-selects" style={{display:"flex",gap:8,flexWrap:"wrap",flex:2}}>
+                <select value={relF} onChange={e=>setRelF(e.target.value)} style={{padding:"9px 12px",borderRadius:9,border:`1.5px solid ${T.inpB}`,background:T.card,color:T.text,fontSize:14,outline:"none"}}>
+                  <option value="All">All Relations</option>
+                  {RELATIONS.map(r=><option key={r}>{r}</option>)}
+                </select>
+                {allGroups.length>1&&<select value={grpF} onChange={e=>setGrpF(e.target.value)} style={{padding:"9px 12px",borderRadius:9,border:`1.5px solid ${T.inpB}`,background:T.card,color:T.text,fontSize:14,outline:"none"}}>
+                  {allGroups.map(g=><option key={g}>{g}</option>)}
+                </select>}
+                <select value={sortBy} onChange={e=>setSortBy(e.target.value)} style={{padding:"9px 12px",borderRadius:9,border:`1.5px solid ${T.inpB}`,background:T.card,color:T.text,fontSize:14,outline:"none"}}>
+                  <option value="upcoming">Sort: Upcoming</option>
+                  <option value="name">Sort: Name</option>
+                  <option value="fav">Sort: Favorites</option>
+                  <option value="relation">Sort: Relation</option>
+                </select>
+              </div>
             </div>
             {filtered.length===0?(
               <div style={{textAlign:"center",padding:"70px 20px"}}>
@@ -1035,7 +1037,7 @@ function Dashboard({ user, onLogout, fetchWithAuth }){
                   <div style={{fontWeight:700,fontSize:11,color:T.muted,textTransform:"uppercase",letterSpacing:.9,marginBottom:10}}>{label}</div>
                   <div style={{display:"flex",flexDirection:"column",gap:7}}>
                     {grp.map(p=>(
-                      <div key={p.id} onClick={()=>{setTarget(p);setModal("view");}} style={{background:T.card,borderRadius:12,border:`1px solid ${T.cardB}`,padding:"11px 14px",display:"flex",alignItems:"center",gap:11,cursor:"pointer",boxShadow:T.sh,transition:"box-shadow .15s"}} onMouseEnter={e=>e.currentTarget.style.boxShadow=T.shHov} onMouseLeave={e=>e.currentTarget.style.boxShadow=T.sh}>
+                      <div key={p.id} onClick={()=>{setTarget(p);setModal("view");}} className="upcoming-card" style={{background:T.card,borderRadius:12,border:`1px solid ${T.cardB}`,padding:"11px 14px",display:"flex",alignItems:"center",gap:11,cursor:"pointer",boxShadow:T.sh,transition:"box-shadow .15s"}} onMouseEnter={e=>e.currentTarget.style.boxShadow=T.shHov} onMouseLeave={e=>e.currentTarget.style.boxShadow=T.sh}>
                         <Av p={p} sz={40}/>
                         <div style={{flex:1}}><div style={{fontWeight:700,fontSize:14,color:T.text}}>{p.name}{p.fav?" ❤️":""}{milestone(p.dob)?` ⭐ Turning ${milestone(p.dob)}`:""}</div><div style={{fontSize:12,color:T.sub}}>{fmtDate(p.dob)} · {p.relation}</div></div>
                         <DayBadge days={daysUntil(p.dob)}/>
@@ -1070,7 +1072,7 @@ function Dashboard({ user, onLogout, fetchWithAuth }){
                         const c2=RC[p.relation]||RC.Other;
                         const [,,day]=p.dob.split("-");
                         return(
-                          <div key={p.id} onClick={()=>{setTarget(p);setModal("view");}} style={{background:T.card,borderLeft:`3px solid ${c2.c}`,border:`1px solid ${c2.c}22`,borderLeftWidth:3,borderRadius:10,padding:"10px 13px",cursor:"pointer",minWidth:140,boxShadow:T.sh,transition:"box-shadow .15s"}} onMouseEnter={e=>e.currentTarget.style.boxShadow=T.shHov} onMouseLeave={e=>e.currentTarget.style.boxShadow=T.sh}>
+                          <div key={p.id} onClick={()=>{setTarget(p);setModal("view");}} className="cal-card" style={{background:T.card,borderLeft:`3px solid ${c2.c}`,border:`1px solid ${c2.c}22`,borderLeftWidth:3,borderRadius:10,padding:"10px 13px",cursor:"pointer",minWidth:140,boxShadow:T.sh,transition:"box-shadow .15s"}} onMouseEnter={e=>e.currentTarget.style.boxShadow=T.shHov} onMouseLeave={e=>e.currentTarget.style.boxShadow=T.sh}>
                             {p.emoji&&<div style={{fontSize:18,marginBottom:3}}>{p.emoji}</div>}
                             <div style={{fontWeight:600,fontSize:14,color:T.text}}>{p.name}{p.fav?" ❤️":""}</div>
                             <div style={{fontSize:12,color:T.sub,margin:"2px 0"}}>{mName} {parseInt(day)}</div>

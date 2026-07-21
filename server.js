@@ -177,6 +177,13 @@ function signRefresh(user){
   return jwt.sign({ id: user.id }, REFRESH_TOKEN_SECRET, { expiresIn: '7d' });
 }
 
+const cookieOpts = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === 'production',
+  sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+  maxAge: 7 * 24 * 3600 * 1000
+};
+
 app.post('/api/signup', async (req,res)=>{
   const { name, email, password } = req.body;
   if(!name || !email || !password) return res.status(400).json({ error: 'Missing fields' });
@@ -190,7 +197,7 @@ app.post('/api/signup', async (req,res)=>{
     const access = signAccess(u);
     deleteRefreshsForUser(u.id);
     storeRefresh(refresh, u.id);
-    res.cookie('_bk_rt', refresh, { httpOnly:true, sameSite:'lax', maxAge:7*24*3600*1000 });
+    res.cookie('_bk_rt', refresh, cookieOpts);
     return res.json({ user: { id:u.id, name:u.name, email:u.email }, accessToken: access });
   }catch(e){ console.error(e); return res.status(500).json({ error: 'server error' }); }
 });
@@ -206,7 +213,7 @@ app.post('/api/login', async (req,res)=>{
     const access = signAccess(u);
     deleteRefreshsForUser(u.id);
     storeRefresh(refresh, u.id);
-    res.cookie('_bk_rt', refresh, { httpOnly:true, sameSite:'lax', maxAge:7*24*3600*1000 });
+    res.cookie('_bk_rt', refresh, cookieOpts);
     return res.json({ user: { id:u.id, name:u.name, email:u.email }, accessToken: access });
   }catch(e){ console.error(e); return res.status(500).json({ error: 'server error' }); }
 });
@@ -224,7 +231,7 @@ app.post('/api/refresh', async (req,res)=>{
     const newRefresh = signRefresh(u);
     storeRefresh(newRefresh, u.id);
     const access = signAccess(u);
-    res.cookie('_bk_rt', newRefresh, { httpOnly:true, sameSite:'lax', maxAge:7*24*3600*1000 });
+    res.cookie('_bk_rt', newRefresh, cookieOpts);
     return res.json({ accessToken: access });
   }catch(e){ console.error(e); deleteRefresh(tk); return res.status(401).json({ error: 'invalid' }); }
 });
@@ -232,7 +239,7 @@ app.post('/api/refresh', async (req,res)=>{
 app.post('/api/logout', async (req,res)=>{
   const tk = req.cookies && req.cookies._bk_rt;
   if(tk){ try{ deleteRefresh(tk); }catch(e){} }
-  res.clearCookie('_bk_rt');
+  res.clearCookie('_bk_rt', cookieOpts);
   res.json({ ok:true });
 });
 
@@ -324,10 +331,17 @@ app.post('/api/ai', async (req,res)=>{
   }catch(e){ console.error(e); return res.status(502).json({ error: 'AI fetch failed' }); }
 });
 
-app.use(express.static(path.join(__dirname, 'dist')));
-app.get(/(.*)/, (req, res) => {
-  res.sendFile(path.join(__dirname, 'dist', 'index.html'));
-});
+const distDir = path.join(__dirname, 'dist');
+if (fs.existsSync(path.join(distDir, 'index.html'))) {
+  app.use(express.static(distDir));
+  app.get(/(.*)/, (req, res) => {
+    res.sendFile(path.join(distDir, 'index.html'));
+  });
+} else {
+  app.get('/', (req, res) => {
+    res.json({ status: 'ok', service: 'BirthdayKeeper API Server', version: '1.0.0' });
+  });
+}
 
 // Automated Birthday Notification Cron Job
 const cron = require('node-cron');
