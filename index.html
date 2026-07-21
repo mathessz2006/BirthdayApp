@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>BirthdayKeeper</title>
+    <meta name="description" content="Never miss a birthday again — smart reminders, AI gift ideas, and more." />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎂</text></svg>" />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+      body {
+        margin: 0;
+        font-family: 'Outfit', system-ui, -apple-system, sans-serif !important;
+        background-color: #f1f5f9;
+        -webkit-font-smoothing: antialiased;
+      }
+      * { box-sizing: border-box; font-family: inherit; }
+      
+      /* Scrollbar */
+      ::-webkit-scrollbar { width: 6px; height: 6px; }
+      ::-webkit-scrollbar-track { background: transparent; }
+      ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+      ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+      /* Modals */
+      div[style*="z-index: 300"] > div {
+        animation: popIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+      @keyframes popIn {
+        from { opacity: 0; transform: scale(0.95) translateY(15px); }
+        to { opacity: 1; transform: scale(1) translateY(0); }
+      }
+
+      /* Hover effects */
+      button { transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
+      button:hover { transform: translateY(-1px); filter: brightness(1.05); }
+      button:active { transform: translateY(1px); }
+
+      /* Card Hover */
+      .card-row { transition: all 0.2s ease; }
+      .card-row:hover { transform: translateY(-2px); }
+
+      /* Responsive overrides */
+      @media (max-width: 680px) {
+        /* Header */
+        div[style*="height: 60px"] {
+          height: auto !important;
+          flex-direction: column !important;
+          padding: 16px 0 !important;
+          gap: 16px !important;
+        }
+        /* Action buttons in header */
+        div[style*="height: 60px"] > div:nth-child(2) {
+          width: 100%;
+          justify-content: center;
+          flex-wrap: wrap;
+        }
+        /* Stats grid */
+        div[style*="grid-template-columns: repeat(auto-fit"] {
+          grid-template-columns: 1fr 1fr !important;
+        }
+        /* Search and filters */
+        input[placeholder="Search by name…"] {
+          min-width: 100% !important;
+        }
+        select { flex: 1; }
+        /* Card rows padding reduce */
+        div[style*="padding: 13px 15px"] {
+          flex-direction: column;
+          align-items: flex-start !important;
+          gap: 10px !important;
+        }
+        div[style*="padding: 13px 15px"] > div:last-child {
+          width: 100%;
+          justify-content: space-between;
+          margin-top: 6px;
+        }
+        /* Calendar view cards */
+        div[style*="min-width: 140px"] {
+          width: 100% !important;
+        }
+        /* Modals on mobile */
+        div[style*="max-width:"] {
+          width: 100% !important;
+          margin: 10px;
+          max-height: 85vh !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
